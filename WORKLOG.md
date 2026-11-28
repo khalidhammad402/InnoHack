@@ -96,3 +96,6 @@ None blocking. Nice-to-have if time allows: more recipes (cabinet), a margin set
   `.claude/launch.json`; pipeline installs packages before the checks; `.env` and `data/` ignored.
   Tested in the browser with the real API: notes, change notes, yellow by hand, blocked export, quote
   and invoice print. Checks: all passed.
+- 28 Nov 2026: wrote `DEMO.md`, the exact demo video workflow (texts, clicks, expected numbers).
+  No code changed. Found a limit: names spoken inside a note are not masked, only the customer field,
+  emails and phone numbers.

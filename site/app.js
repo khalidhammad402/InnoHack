@@ -402,7 +402,7 @@ function printDoc(p, kind, lines, items) {
   const valid = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
   let pos = 0;
   document.getElementById("print").innerHTML = `
-    <div class="doc-head"><div><div class="company">Holzwerk Nord GmbH</div><div>Carpentry and fit-out · Nuremberg</div></div>
+    <div class="doc-head"><div><div class="company">Forge &amp; Frame</div><div>Carpentry and fit-out · Nuremberg</div></div>
       <div style="text-align:right">${kind} ${isInvoice ? esc(p.invoice.number) : esc(p.number)}<br />Date: ${date}${isInvoice ? "" : `<br />Valid until: ${valid}`}</div></div>
     <div style="margin-bottom:10mm">To: ${esc(p.customer)}<br />Project: ${esc(p.title)}</div>
     <h1>${kind}</h1>
@@ -411,7 +411,7 @@ function printDoc(p, kind, lines, items) {
         ${i.lines.map((l) => `<tr><td>${++pos}</td><td>${esc(l.description)}</td><td class="num">${l.qty}</td><td>${esc(l.unit)}</td><td class="num">${money.format(Number(l.unitNet))}</td><td class="num">${eur(lineCents(l))}</td></tr>`).join("")}`).join("")}
     </tbody></table>
     ${totalsHtml(t)}
-    <div class="doc-foot">${isInvoice ? "Payable within 14 days without deduction." : "This quote is valid for 30 days."} Prices in EUR. Holzwerk Nord GmbH is a fictional company used for this demo.</div>`;
+    <div class="doc-foot">${isInvoice ? "Payable within 14 days without deduction." : "This quote is valid for 30 days."} Prices in EUR. Forge &amp; Frame is a fictional company used for this demo.</div>`;
   window.print();
 }
 

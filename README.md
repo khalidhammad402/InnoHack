@@ -37,7 +37,7 @@ To start with empty demo data, stop the server and delete `data/store.json`.
 - No profit margin setting; adjust unit prices on the item before exporting.
 - PDFs come from the browser's print dialog ("Save as PDF").
 - Runs on one laptop; the GitHub Pages copy shows a notice because it has no server.
-- Holzwerk Nord GmbH is a fictional company.
+- Forge & Frame is a fictional company.
 
 ---
 
