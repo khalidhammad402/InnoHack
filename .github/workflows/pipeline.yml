@@ -29,6 +29,11 @@ jobs:
         with:
           # Full history, so the checks can compare the cases with the version before.
           fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install packages
+        run: npm ci
       - name: Run every check
         env:
           BASELINE_REF: ${{ github.event.pull_request.base.sha || github.event.before || '' }}

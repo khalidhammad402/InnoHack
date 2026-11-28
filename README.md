@@ -1,3 +1,46 @@
+# LiveQuote
+
+A quote helper for small carpentry and fit-out firms, built on the anti-slop starter kit below.
+Dictate or type what a customer wants; LiveQuote turns known objects (tables, bookcases, wall
+shelves) into material and labour lines priced from a real price catalogue. Anything it cannot work
+out exactly is marked yellow for a person to price by hand. Notes keep coming in during the job;
+"Create invoice" builds an editable invoice. Quote and invoice print to PDF.
+
+**The AI never sets a price.** It only fills in a form (object, sizes, material). All money is
+calculated by `site/quote.js` from `site/data.js`, and the checks prove it.
+
+## Run it (Node 20+)
+
+1. `npm install`
+2. Copy `.env.example` to `.env` and put your Anthropic API key after `ANTHROPIC_API_KEY=`. Never commit `.env`.
+3. `npm start`, then open http://localhost:3000 (voice input needs Chrome or Edge; typing works everywhere).
+4. `node checks/all.mjs` must end with `RESULT: all checks passed`.
+
+To start with empty demo data, stop the server and delete `data/store.json`.
+
+## Where things are
+
+| Part | Where |
+| --- | --- |
+| Pricing rules and recipes | `site/quote.js` |
+| Material prices (real retail prices, 28 Nov 2026, with sources) and starting labour rates | `site/data.js` |
+| Screens | `site/index.html`, `site/app.js`, `site/style.css` |
+| Server (storage in `data/`, Claude call, checks) | `server.mjs` |
+| AI guards (no money fields, personal data masked) | `server/guards.mjs`, tested by `checks/guards.mjs` |
+| Confirmed cases | `cases/cases.json` |
+| Decisions and change log | `WORKLOG.md` |
+
+## What LiveQuote does not do yet
+
+- Only three recipes: table or desk, bookcase, wall shelf. Everything else is yellow.
+- Prices are public retail prices from one day, not a firm's trade prices. Labour rates are team placeholders.
+- No profit margin setting; adjust unit prices on the item before exporting.
+- PDFs come from the browser's print dialog ("Save as PDF").
+- Runs on one laptop; the GitHub Pages copy shows a notice because it has no server.
+- Holzwerk Nord GmbH is a fictional company.
+
+---
+
 # Anti-slop starter kit
 
 AI makes it easy to build something that looks finished and is wrong. This kit is a tiny

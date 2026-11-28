@@ -1,5 +1,10 @@
 [
-  { "name": "Weekend job: 20% more on labour, travel unchanged", "agreedBy": "<your words, e.g. 'Hammad: hypothetical case, never confirmed, removed'>" },
-  { "name": "Small weekend job: the minimum order still applies after the surcharge", "agreedBy": "<same>" },
-  { "name": "Big weekend job: 10% off labour, then 20% more on it", "agreedBy": "<same>" }
+  { "name": "Weekend job: 20% more on labour, travel unchanged", "agreedBy": "Hammad Khalid: hypothetical case, never confirmed, removed (said in chat, 28 Nov 2026)" },
+  { "name": "Small weekend job: the minimum order still applies after the surcharge", "agreedBy": "Hammad Khalid: hypothetical case, never confirmed, removed (said in chat, 28 Nov 2026)" },
+  { "name": "Big weekend job: 10% off labour, then 20% more on it", "agreedBy": "Hammad Khalid: hypothetical case, never confirmed, removed (said in chat, 28 Nov 2026)" },
+  { "name": "Standard job: living room, two coats, nearby", "agreedBy": "Hammad Khalid: painting sample case, replaced by LiveQuote (said in chat, 28 Nov 2026)" },
+  { "name": "Small job: the minimum order applies", "agreedBy": "Hammad Khalid: painting sample case, replaced by LiveQuote (said in chat, 28 Nov 2026)" },
+  { "name": "Far away: travel is charged beyond 10 km", "agreedBy": "Hammad Khalid: painting sample case, replaced by LiveQuote (said in chat, 28 Nov 2026)" },
+  { "name": "Exactly at the free travel limit: no travel charge", "agreedBy": "Hammad Khalid: painting sample case, replaced by LiveQuote (said in chat, 28 Nov 2026)" },
+  { "name": "Big job: 10% off labour over 100 m²", "agreedBy": "Hammad Khalid: painting sample case, replaced by LiveQuote (said in chat, 28 Nov 2026)" }
 ]

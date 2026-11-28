@@ -6,6 +6,7 @@ import { selfTest } from "./self-test.mjs";
 import { runCases } from "./run-cases.mjs";
 import { goalposts } from "./goalposts.mjs";
 import { slopScan } from "./slop-scan.mjs";
+import { guardChecks } from "./guards.mjs";
 
 function safely(name, check, lines) {
   try {
@@ -56,6 +57,14 @@ export function runAll() {
     lines.push(`Slop scan: ${scan.files} files read, ${scan.problems.length} problems`);
     lines.push(...scan.problems.map((p) => `  SLOP   ${p}`));
     if (scan.problems.length > 0) ok = false;
+  }
+
+  const guards = safely("AI guards", guardChecks, lines);
+  if (!guards) ok = false;
+  else {
+    lines.push(guards.problems.length === 0 ? "AI guards: all hold" : "AI guards: FAILED");
+    lines.push(...guards.problems.map((p) => `  BROKEN ${p}`));
+    if (guards.problems.length > 0) ok = false;
   }
 
   lines.push(ok ? "RESULT: all checks passed" : "RESULT: checks FAILED. Not done yet.");
