@@ -28,5 +28,23 @@
   "input": { "areaM2": 120, "coats": 1, "distanceKm": 0 },
   "expected": { "net": 1350.0, "vat": 256.5, "gross": 1606.5 },
   "confirmedBy": "Owner, said in the interview"
+  },
+  {
+    "name": "Weekend job: 20% more on labour, travel unchanged",
+    "input": { "areaM2": 60, "coats": 1, "distanceKm": 30, "weekend": true },
+    "expected": { "net": 912.0, "vat": 173.28, "gross": 1085.28 },
+    "confirmedBy": "HYPOTHETICAL: answer made up by Claude at the developer's request. NOT confirmed by the owner."
+  },
+  {
+    "name": "Small weekend job: the minimum order still applies after the surcharge",
+    "input": { "areaM2": 8, "coats": 1, "distanceKm": 5, "weekend": true },
+    "expected": { "net": 150.0, "vat": 28.5, "gross": 178.5 },
+    "confirmedBy": "HYPOTHETICAL: answer made up by Claude at the developer's request. NOT confirmed by the owner."
+  },
+  {
+    "name": "Big weekend job: 10% off labour, then 20% more on it",
+    "input": { "areaM2": 120, "coats": 1, "distanceKm": 0, "weekend": true },
+    "expected": { "net": 1620.0, "vat": 307.8, "gross": 1927.8 },
+    "confirmedBy": "HYPOTHETICAL: answer made up by Claude at the developer's request. NOT confirmed by the owner."
   }
 ]
