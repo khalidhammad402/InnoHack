@@ -14,7 +14,6 @@ byId("form").addEventListener("submit", (event) => {
       areaM2: Number(byId("areaM2").value),
       coats: Number(byId("coats").value),
       distanceKm: Number(byId("distanceKm").value),
-      weekend: byId("weekend").checked,
     });
     for (const key of ["labour", "travel", "net", "vat", "gross"]) {
       byId(key).textContent = euro.format(q[key]);

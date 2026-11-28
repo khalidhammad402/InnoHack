@@ -1,1 +1,5 @@
-[]
+[
+  { "name": "Weekend job: 20% more on labour, travel unchanged", "agreedBy": "<your words, e.g. 'Hammad: hypothetical case, never confirmed, removed'>" },
+  { "name": "Small weekend job: the minimum order still applies after the surcharge", "agreedBy": "<same>" },
+  { "name": "Big weekend job: 10% off labour, then 20% more on it", "agreedBy": "<same>" }
+]
