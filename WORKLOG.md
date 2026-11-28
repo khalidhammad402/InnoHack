@@ -99,3 +99,11 @@ None blocking. Nice-to-have if time allows: more recipes (cabinet), a margin set
 - 28 Nov 2026: wrote `DEMO.md`, the exact demo video workflow (texts, clicks, expected numbers).
   No code changed. Found a limit: names spoken inside a note are not masked, only the customer field,
   emails and phone numbers.
+- 28 Nov 2026: company renamed to Forge & Frame (D16). Branch `livequote` pushed (rename + DEMO.md).
+  Built: "Send quote" freezes quote vN; changes since the quote are tracked per item with the amount;
+  invoice = accepted quote + changes + total, with a cent-level check (`changesSince`, `reconcile`,
+  new `checks/invoice.mjs`); invoice is a document view with "Edit lines"; Policy page (waste, oil,
+  markup, quote validity, payment days; server stores `policy`); browser-only mode when no server
+  (GitHub Pages): localStorage, items by hand, notes off. Add-item form now lets you pick a recipe type.
+  DEMO.md and README updated. Tested in the browser with real notes: numbers match DEMO.md. Checks: all passed.
+  Not done: recipes from voice (step 5 of the plan), PITCH.md (needs real owner details).

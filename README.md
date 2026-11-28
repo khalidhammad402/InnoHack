@@ -3,8 +3,13 @@
 A quote helper for small carpentry and fit-out firms, built on the anti-slop starter kit below.
 Dictate or type what a customer wants; LiveQuote turns known objects (tables, bookcases, wall
 shelves) into material and labour lines priced from a real price catalogue. Anything it cannot work
-out exactly is marked yellow for a person to price by hand. Notes keep coming in during the job;
-"Create invoice" builds an editable invoice. Quote and invoice print to PDF.
+out exactly is marked yellow for a person to price by hand.
+
+"Send quote" freezes the quote the customer receives. Every note or edit after that is recorded as
+a change against it, with the amount it adds or saves. "Create invoice" builds the invoice as
+accepted quote + changes after the quote + total, checked to the cent, and stays editable. The
+firm's own rules (waste, oil use, markup, validity, payment days) are on the Policy page. Quote and
+invoice print to PDF.
 
 **The AI never sets a price.** It only fills in a form (object, sizes, material). All money is
 calculated by `site/quote.js` from `site/data.js`, and the checks prove it.
@@ -18,6 +23,9 @@ calculated by `site/quote.js` from `site/data.js`, and the checks prove it.
 
 To start with empty demo data, stop the server and delete `data/store.json`.
 
+Without the server (for example the GitHub Pages copy), LiveQuote runs in the browser only: data is
+saved in that browser and items are added by hand; reading notes needs the server and an API key.
+
 ## Where things are
 
 | Part | Where |
@@ -27,6 +35,8 @@ To start with empty demo data, stop the server and delete `data/store.json`.
 | Screens | `site/index.html`, `site/app.js`, `site/style.css` |
 | Server (storage in `data/`, Claude call, checks) | `server.mjs` |
 | AI guards (no money fields, personal data masked) | `server/guards.mjs`, tested by `checks/guards.mjs` |
+| Invoice = quote + changes, to the cent | `changesSince` / `reconcile` in `site/quote.js`, tested by `checks/invoice.mjs` |
+| Starting policy values | `POLICY` in `site/data.js` |
 | Confirmed cases | `cases/cases.json` |
 | Decisions and change log | `WORKLOG.md` |
 
@@ -34,9 +44,12 @@ To start with empty demo data, stop the server and delete `data/store.json`.
 
 - Only three recipes: table or desk, bookcase, wall shelf. Everything else is yellow.
 - Prices are public retail prices from one day, not a firm's trade prices. Labour rates are team placeholders.
-- No profit margin setting; adjust unit prices on the item before exporting.
+- No discount or minimum-order rules yet; the Policy page covers waste, oil, markup, validity and payment days.
+- Recipes cannot be added from the app yet; new objects are priced by hand as yellow items.
+- No customer approval page: the owner sends PDFs and records the customer's answer by hand.
 - PDFs come from the browser's print dialog ("Save as PDF").
-- Runs on one laptop; the GitHub Pages copy shows a notice because it has no server.
+- Reading notes needs the local server; the GitHub Pages copy works in the browser only, without notes.
+- Names spoken inside a note are not masked; only the customer field, emails and phone numbers are.
 - Forge & Frame is a fictional company.
 
 ---

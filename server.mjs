@@ -9,7 +9,7 @@ import { execFile } from "node:child_process";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { ParseResult, findMoneyKeys, maskPersonalData } from "./server/guards.mjs";
-import { MATERIALS, LABOUR } from "./site/data.js";
+import { MATERIALS, LABOUR, POLICY } from "./site/data.js";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const SITE = join(root, "site");
@@ -26,7 +26,7 @@ if (existsSync(join(root, ".env"))) {
   }
 }
 
-const seedStore = () => ({ materials: MATERIALS, labour: LABOUR, projects: [], events: [] });
+const seedStore = () => ({ materials: MATERIALS, labour: LABOUR, policy: POLICY, projects: [], events: [] });
 function readStore() {
   if (!existsSync(STORE)) return seedStore();
   return JSON.parse(readFileSync(STORE, "utf8"));
@@ -125,6 +125,7 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req);
       const store = readStore();
       for (const key of ["materials", "labour", "projects"]) if (Array.isArray(body[key])) store[key] = body[key];
+      if (body.policy && typeof body.policy === "object") store.policy = body.policy;
       writeStore(store);
       return send(res, 200, store);
     }

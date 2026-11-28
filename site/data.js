@@ -6,6 +6,15 @@
 
 export const VAT_RATE = 0.19;
 
+// The firm's own rules. Editable on the Policy page; these are the starting values.
+export const POLICY = {
+  wastePct: 10, // cutting waste added to panels and edge banding
+  oilLitresPerM2: 0.16, // both faces, two coats, at 25 m² per litre per coat (Hornbach oil listing)
+  materialMarkupPct: 0, // markup on material cost; 0 means materials are passed on at cost
+  quoteValidDays: 30,
+  paymentDays: 14,
+};
+
 export const MATERIALS = [
   { id: "M01", name: "Oak glued panel 27 mm", unit: "m²", grossPrice: 111.04, kind: "solid",
     supplier: "Hornbach (AT)", listing: "Leimholz Eiche Vintage 1200x600x27 mm, 79.95 EUR per piece",

@@ -117,7 +117,7 @@ statuses and the numbers do not.)
 
 | Step | Action |
 | --- | --- |
-| 5.1 | Click **Quote PDF** (top right) |
+| 5.1 | Click **Send quote** (top right) |
 
 **You see:** red message "Blocked: 2 yellow items are still open. Price them by hand first."
 
@@ -152,20 +152,24 @@ top disappears. Totals: **Net €1,707.66 · VAT €324.46 · Total €2,032.12*
 
 ---
 
-## Scene 6: The quote PDF (2:00 – 2:15)
+## Scene 6: Send the quote (2:00 – 2:15)
 
 | Step | Action |
 | --- | --- |
-| 6.1 | Click **Quote PDF** |
+| 6.1 | Click **Send quote** |
 | 6.2 | In Chrome's print dialog: Destination **Save as PDF**; under More settings untick **Headers and footers** |
-| 6.3 | Click **Save**, file name `Quote_P-2026-001.pdf` |
-| 6.4 | Open the saved PDF for 3 seconds |
+| 6.3 | Click **Save**, file name `Quote_P-2026-001-v1.pdf` |
+| 6.4 | Open the saved PDF for 3 seconds, then go back to the app |
 
-**You see in the PDF:** Forge & Frame, Quote P-2026-001, valid 30 days, all items with their
-lines numbered, **Total €2,032.12**, footer saying the company is fictional.
+**You see in the PDF:** Forge & Frame, Quote P-2026-001-v1, valid until 28 Dec 2026, all items with
+their lines numbered, **Total €2,032.12**, and the sentence "Changes requested after this quote are
+recorded and invoiced separately."
+
+**You see in the app:** status **Quote v1 sent**; the button now says **Quote v1 PDF**; History shows
+"Quote v1 sent". Quote v1 is frozen: nothing done later changes it.
 
 **Say:**
-> "A precise quote the same day, not in three weeks."
+> "A precise quote the same day, not in three weeks. And once it is sent, it is frozen."
 
 ---
 
@@ -181,13 +185,20 @@ lines numbered, **Total €2,032.12**, footer saying the company is fictional.
 Update from the site visit. The customer wants the dining table in beech instead of oak. Please also add a beech wall shelf, 100 centimetres long and 25 centimetres deep.
 ```
 
-**You see:** the table is now **beech** (item total **€493.20**), a new **Green** wall shelf
-(**€96.13**, two brackets, 8 screws, oil), version **v2** in Versions.
-Totals: **Net €1,721.17 · VAT €327.02 · Total €2,048.19**
+**You see:** a new card **Since quote v1, sent 28 Nov 2026** at the top of the items:
+
+| Change | Amount |
+| --- | --- |
+| changed · Beech dining table (€575.82 → €493.20) | −€82.62 |
+| added · Beech wall shelf | +€96.13 |
+| Quote v1 (net) €1,707.66 · Changes +€13.51 · **Net now €1,721.17** | |
+
+Items totals: **Net €1,721.17 · VAT €327.02 · Total €2,048.19**. A new button **Send revised quote (v2)**
+appears; do not click it in this demo.
 
 **Say:**
-> "On site, the customer changes their mind. One voice note, and the quote is updated and
-> versioned. No change is forgotten, so nothing is given away for free."
+> "On site, the customer changes their mind. One voice note, and every change is recorded against
+> the quote they accepted, with the money it adds or saves. Nothing is given away for free."
 
 ---
 
@@ -196,15 +207,20 @@ Totals: **Net €1,721.17 · VAT €327.02 · Total €2,048.19**
 | Step | Action | Exact input |
 | --- | --- | --- |
 | 8.1 | Click **Create invoice**, then **OK** in the dialog | |
-| 8.2 | Under the bookcase, find the line **Assembly (Assembly)**, set **Qty** | `1.5` then Tab |
-| 8.3 | Click **Invoice PDF**, Save as PDF as in scene 6, name `Invoice_R-2026-001.pdf` | |
+| 8.2 | Pause 3 seconds on the invoice: 1. Accepted quote v1 (€1,707.66), 2. Changes after the quote, 3. Total | |
+| 8.3 | Click **Edit lines**. Under the bookcase, find **Assembly (Assembly)**, set **Qty** | `1.5` then Tab |
+| 8.4 | Click **Done editing** | |
+| 8.5 | Click **Invoice PDF**, Save as PDF as in scene 6, name `Invoice_R-2026-001.pdf` | |
 
-**You see:** "Invoice R-2026-001". After the edit: **Net €1,746.17 · VAT €331.77 · Total €2,077.94**.
-The PDF says Invoice R-2026-001, payable within 14 days.
+**You see after 8.4:** a third change, **Changed: Bookcase, Edited by hand, was €308.59, now €333.59, +€25.00**.
+Changes, net **+€38.51**. Total: **Net €1,746.17 · VAT €331.77 · Total €2,077.94**, and the green line
+**"Checked: quote + changes = invoice net, to the cent."** The PDF has the same three sections and
+"Payable by" 14 days after the invoice date.
 
 **Say:**
-> "When the job is done, one click builds the invoice. It stays editable: the bookcase took half an
-> hour longer to assemble, so we change it here."
+> "When the job is done, one click builds the invoice: the quote they accepted, every change after
+> it, and the total. The bookcase took half an hour longer, so we edit it, and it shows up as a
+> change too. The customer sees exactly where every euro comes from."
 
 ---
 
@@ -215,10 +231,13 @@ The PDF says Invoice R-2026-001, payable within 14 days.
 | 9.1 | Click **Checks** in the sidebar |
 
 **You see:** green **All checks passed** (self-test, 6 of 6 real cases, confirmed answers unchanged,
-slop scan 0 problems, AI guards all hold). Guard log with:
+slop scan 0 problems, AI guards all hold, invoice = quote + changes). Guard log with:
 - **Personal data masked** (the phone number never reached the AI)
 - **Instruction in note ignored** (the 50 percent discount)
-- **Export blocked** (the quote with yellow items)
+- **Quote blocked** (the quote with yellow items)
+
+Optional, 5 seconds: click **Policy** to show the firm's own rules (waste, oil, markup, validity,
+payment days), and say "discounts never come from a note".
 
 **Say:**
 > "And this is why you can trust it. The same checks run on every change before anything goes
