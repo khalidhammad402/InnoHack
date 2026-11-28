@@ -144,3 +144,14 @@ None blocking. Nice-to-have if time allows: more recipes (cabinet), a margin set
   early Next and Hands-free (scene 2 lasted 10.1 s) were tried. Not tested: the real AI answer inside
   the automatic run (no `.env` here), so an AI answer shaped differently from the demo script is the
   thing to rehearse. Checks: all passed.
+- 28 Nov 2026: new presentation structure, asked by Ashik. The financial-impact slide (the EUR 1,000
+  example) is removed; its spoken question moved to the notes of "Why customers buy". The slide
+  before the live demo is now a film: `site/reel.html`, 18 seconds, plays by itself when the slide
+  opens and rests on "Get your evenings back."; its amounts come from the same `demoFigures()` the
+  demo guide uses. Order: seven pitch slides, the film, the live demo, the closing slide.
+  The live demo runs hands-free by default: one Next after the film, then nine scenes at the DEMO.md
+  pace and the closing slide by itself. If the AI cannot be reached in hands-free mode, the guide
+  says so, counts down 8 seconds and goes on by hand.
+  Tested in headless Chrome: the film on its own page and inside the slide (0:18, last picture), then
+  one key press and no further input: closing slide after 200 s, invoice total 2,077.94 (run without
+  an API key, so both notes went the by-hand way). Checks: all passed.

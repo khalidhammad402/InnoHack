@@ -4,20 +4,28 @@
 
 The pitch and the demo are one thing: the presentation is built into the app.
 
-- Click **Present** (top right). The pitch slides open over the app. Nothing advances by itself.
+- Click **Present** (top right). The pitch slides open over the app. The order is: seven pitch
+  slides, the film, the live demo, the closing slide.
 - **Right arrow, Space or a clicker** goes on, **Left arrow** goes back. `O` overview, `S` where every
   figure comes from, `F` fullscreen, `Esc` closes.
 - `P` opens the **presenter window** with your script for every step, a timer and what comes next.
   Put it on the laptop screen and the app on the projector.
-- After slide 9 the slides step aside and the **live demo** starts in the real app.
+- **Slide 8 is a film.** It starts by itself when the slide opens, runs for 18 seconds and rests on
+  "Get your evenings back." It fast-forwards the product from the spoken note to the invoice, with
+  the same amounts the live demo ends on. Talk over it; "Play the film again" is under it. The film
+  is its own page too: `http://localhost:3000/reel.html` (a click or Space plays it again).
+- **One Next after the film is the last thing you press.** The slides step aside, the **live demo**
+  runs through all nine scenes by itself in the real app (about 3 minutes 20 seconds), and the
+  closing slide comes up by itself at the end.
 - **The demo plays itself.** Each of the nine scenes below is played by the app: it types the
   customer and the notes, chooses the materials, clicks the buttons and scrolls to what matters. You
   only talk. A dark bar at the bottom shows the scene and what is happening right now.
-- **Next** (the bar, **Page Down** or a clicker) plays the next scene. If you press it early, the
-  next scene starts as soon as the current one is done. **Back** shows the bar for an earlier scene
-  again but never plays it twice.
-- **Hands-free** on the bar moves on by itself: every scene gets the time the workflow below gives
-  it (15, 10, 35, 25, 35, 15, 20, 15 and 15 seconds). Leave it off if you want to set the pace.
+- **Hands-free** on the bar is on from the start: every scene gets the time the workflow below
+  gives it (15, 10, 35, 25, 35, 15, 20, 15 and 15 seconds), then the next one starts. Switch it off
+  if you want to set the pace yourself.
+- **Next** (the bar, **Page Down** or a clicker) still works at any time. Pressed during a scene, it
+  starts the next one as soon as the current one is done. **Back** shows the bar for an earlier
+  scene again but never plays it twice.
 - **Stop** hands the mouse back to you in the middle of a scene; **Play scene** starts it again.
   **Guide** opens what happens, what to say and what you should see.
 - What is different from doing it by hand:
@@ -30,7 +38,7 @@ The pitch and the demo are one thing: the presentation is built into the app.
     and the question never appears.
 - **The notes are read by the real AI.** That needs `npm start` with the API key in `.env` and a
   network connection. If the AI cannot be reached, the bar says why and offers **Try again** or
-  **Add the items by hand**. By hand the same items are added through the Add item form, the totals
+  **Add the items by hand**; with Hands-free on it goes on by hand by itself after 8 seconds. By hand the same items are added through the Add item form, the totals
   are the same, and the bar says that the AI was not used. The guard log then has no "Personal data
   masked" and no "Instruction in note ignored" entry.
 - After scene 9 (the Checks page), **Closing slide** brings the last slide back.

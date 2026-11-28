@@ -25,9 +25,11 @@ To start with empty demo data, click **Reset the demo data** (the round arrow in
 
 ## The presentation is part of the app
 
-There is no separate slide deck. **Present** (top right) opens the pitch over the app; after the
-last pitch slide the slides step aside and the live demo plays itself in the real app: scene by
-scene it types the notes, chooses, clicks and scrolls, following the nine scenes in `DEMO.md`. `P` opens a presenter window with the script for every step. Figures on the
+There is no separate slide deck. **Present** (top right) opens the pitch over the app: seven pitch
+slides, then an 18-second film that plays by itself (`site/reel.html`, also a page of its own),
+then the live demo, then the closing slide. The live demo plays itself in the real app: scene by
+scene it types the notes, chooses, clicks and scrolls, following the nine scenes in `DEMO.md`, and
+moves on without a click. `P` opens a presenter window with the script for every step. Figures on the
 slides carry a label: `A` is an assumption or target, `P` is our own proof; click one to see where
 it comes from. The steps, keys and the full demo workflow are in `DEMO.md`.
 
@@ -42,6 +44,7 @@ saved in that browser and items are added by hand; reading notes needs the serve
 | Material prices (real retail prices, 28 Nov 2026, with sources) and starting labour rates | `site/data.js` |
 | Screens | `site/index.html`, `site/app.js`, `site/style.css`, drawings and icons in `site/art.js` |
 | Presentation, demo guide and presenter window | `site/present.js`, `site/present.css` |
+| The 18-second film | `site/reel.html` |
 | Fonts (Inter, Inter Tight, JetBrains Mono, open licence, bundled) | `site/assets/fonts/` |
 | Brand logo (also the browser tab icon) | `site/assets/logo.png` |
 | Server (storage in `data/`, Claude call, checks) | `server.mjs` |
