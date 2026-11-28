@@ -1,6 +1,44 @@
-# LiveQuote demo video: exact workflow
+# Quick Quotes demo: exact workflow
 
-Target length: about 3 minutes. Every text to type, every click and every number you should see.
+## Presenting from inside the app
+
+The pitch and the demo are one thing: the presentation is built into the app.
+
+- Click **Present** (top right). The pitch slides open over the app. Nothing advances by itself.
+- **Right arrow, Space or a clicker** goes on, **Left arrow** goes back. `O` overview, `S` where every
+  figure comes from, `F` fullscreen, `Esc` closes.
+- `P` opens the **presenter window** with your script for every step, a timer and what comes next.
+  Put it on the laptop screen and the app on the projector.
+- After slide 9 the slides step aside and the **live demo** starts in the real app.
+- **The demo plays itself.** Each of the nine scenes below is played by the app: it types the
+  customer and the notes, chooses the materials, clicks the buttons and scrolls to what matters. You
+  only talk. A dark bar at the bottom shows the scene and what is happening right now.
+- **Next** (the bar, **Page Down** or a clicker) plays the next scene. If you press it early, the
+  next scene starts as soon as the current one is done. **Back** shows the bar for an earlier scene
+  again but never plays it twice.
+- **Hands-free** on the bar moves on by itself: every scene gets the time the workflow below gives
+  it (15, 10, 35, 25, 35, 15, 20, 15 and 15 seconds). Leave it off if you want to set the pace.
+- **Stop** hands the mouse back to you in the middle of a scene; **Play scene** starts it again.
+  **Guide** opens what happens, what to say and what you should see.
+- What is different from doing it by hand:
+  - The notes are **typed** into the note box, not spoken. A page cannot speak into the microphone.
+    To dictate one live, press Stop, click Record and speak, then click Read note.
+  - The quote and the invoice open as a **document on screen** (top, then the total), not in the
+    print dialog. "Print or save as PDF" is on that document.
+  - "Create invoice" is confirmed for you.
+  - If the data is not clean, scene 1 asks once before it resets it. Reset before you go on stage
+    and the question never appears.
+- **The notes are read by the real AI.** That needs `npm start` with the API key in `.env` and a
+  network connection. If the AI cannot be reached, the bar says why and offers **Try again** or
+  **Add the items by hand**. By hand the same items are added through the Add item form, the totals
+  are the same, and the bar says that the AI was not used. The guard log then has no "Personal data
+  masked" and no "Instruction in note ignored" entry.
+- After scene 9 (the Checks page), **Closing slide** brings the last slide back.
+- The list icon in the left rail starts the automatic demo without the slides.
+
+The scenes below are the nine scenes the demo plays, and the way to do each one by hand.
+
+Target length of the demo: about 3 minutes. Every text to type, every click and every number you should see.
 All numbers below were calculated from the current catalogue and labour rates. If someone edits a
 price or rate before recording, the numbers change.
 
@@ -8,13 +46,11 @@ price or rate before recording, the numbers change.
 
 ## 0. Before you record (10 minutes)
 
-1. **Clean data.** Stop the server, delete `data/store.json`, then start it again:
-   ```
-   npm start
-   ```
+1. **Clean data.** Start the app with `npm start`, then click **Reset the demo data** (the round
+   arrow in the left rail) and confirm. This also puts edited prices and rates back.
 2. Open **Chrome** (voice input needs Chrome or Edge) at `http://localhost:3000`.
-3. Make the window **at least 1280 px wide**. Then the project page shows two columns (notes left,
-   items right). Browser zoom: 100%.
+3. Make the window **at least 1300 px wide**. Then the project page shows two columns (notes left,
+   items right) and New project sits on the right of the Projects page. Browser zoom: 100%.
 4. Check the Checks page once: it must say **All checks passed**. Then go back to Projects.
 5. Allow the microphone for `localhost` in Chrome (click Record once, allow, click Stop).
 6. Have the two note texts below open in a text editor, ready to paste in case voice input
@@ -28,11 +64,11 @@ Reading a note takes about 5 to 10 seconds.
 
 ## Scene 1: The problem (0:00 – 0:15)
 
-**Screen:** Projects page, empty ("No projects yet").
+**Screen:** Projects page, empty ("No projects yet"), three zeros in the top strip.
 
 **Say:**
 > "Small carpentry firms send a rough price within hours, but a precise quote takes weeks, and the
-> customer goes cold. And changes on site are rarely priced. LiveQuote fixes both."
+> customer goes cold. And changes on site are rarely priced. Quick Quotes fixes both."
 
 ---
 
@@ -40,11 +76,12 @@ Reading a note takes about 5 to 10 seconds.
 
 | Step | Action | Exact input |
 | --- | --- | --- |
-| 2.1 | Click the **Customer** field | `Café Lindner` |
+| 2.1 | In **New project**, click the **Customer** field | `Café Lindner` |
 | 2.2 | Click the **Project** field | `Shop fit-out, Nuremberg` |
 | 2.3 | Click **Create project** | |
 
-**You see:** project page "Shop fit-out, Nuremberg", `P-2026-001 · Café Lindner`, empty items.
+**You see:** project page "Shop fit-out, Nuremberg", `P-2026-001`, Café Lindner, status Draft, the
+four steps Note, Quote, Changes, Invoice, and no items yet.
 
 **Say:**
 > "A new enquiry from a café in Nuremberg."
@@ -104,10 +141,10 @@ statuses and the numbers do not.)
 | Surface finishing (Oiling) | 1 h | €50.00 |
 
 **Say:**
-> "From one sentence, LiveQuote built the whole table: the top with 10 percent cutting waste,
-> the steel frame, 16 screws, oil and the hours. Every line says where its price comes from:
-> a real Hornbach or metal-shop price from today. And the 50 percent discount? Ignored. We'll see
-> that in the log."
+> "From one sentence, Quick Quotes built the whole table: the top with 10 percent cutting waste,
+> the steel frame, 16 screws, oil and the hours. Every line shows where its price comes from:
+> a real Hornbach or metal-shop price. And the 50 percent discount? Ignored. We'll see that in
+> the log."
 
 ---
 
@@ -148,7 +185,7 @@ top disappears. Totals: **Net €1,707.66 · VAT €324.46 · Total €2,032.12*
 
 **Say:**
 > "A curved desk has no recipe, so the owner adds the plywood and the hours, still from the same
-> catalogue. Human in the loop, every time."
+> catalogue. A person stays in the loop every time."
 
 ---
 
@@ -228,10 +265,11 @@ Changes, net **+€38.51**. Total: **Net €1,746.17 · VAT €331.77 · Total �
 
 | Step | Action |
 | --- | --- |
-| 9.1 | Click **Checks** in the sidebar |
+| 9.1 | Click **Checks** in the top menu (the guide bar opens it for you in scene 9) |
 
-**You see:** green **All checks passed** (self-test, 6 of 6 real cases, confirmed answers unchanged,
-slop scan 0 problems, AI guards all hold, invoice = quote + changes). Guard log with:
+**You see:** the six checks turn green one after the other (self-test, 6 of 6 real cases, confirmed
+answers unchanged, slop scan 0 problems, AI guards all hold, invoice = quote + changes), then
+**All checks passed** and an open lock. Guard log with:
 - **Personal data masked** (the phone number never reached the AI)
 - **Instruction in note ignored** (the 50 percent discount)
 - **Quote blocked** (the quote with yellow items)
@@ -240,9 +278,12 @@ Optional, 5 seconds: click **Policy** to show the firm's own rules (waste, oil, 
 payment days), and say "discounts never come from a note".
 
 **Say:**
-> "And this is why you can trust it. The same checks run on every change before anything goes
-> live. The AI reads, the code calculates, and a person approves. LiveQuote: quote it fast, keep it
-> right, get paid for every change."
+> "This is our automated pipeline to check code quality and prevent AI slop. The same checks run
+> on every change before anything goes live. The AI reads, the code calculates, and a person
+> approves."
+
+Then press **Closing slide** on the guide bar: "Win more projects. Protect your profits. Get your
+evenings back."
 
 ---
 
@@ -254,7 +295,7 @@ payment days), and say "discounts never come from a note".
 | "No API key" or "The API key was rejected" | Check `.env`, restart `npm start` |
 | The AI names an item differently | Fine, keep going. Statuses and numbers stay the same |
 | The bookcase comes back green already | The AI picked a material from the note; skip step 5.2 and say "it even chose the board" |
-| Numbers differ from this script | Someone edited a price or rate. Stop, delete `data/store.json`, restart, record again |
+| Numbers differ from this script | Someone edited a price or rate. Click **Reset the demo data** in the left rail and start again |
 | Print dialog shows the app instead of the document | Close it and click the PDF button again |
 
 ## Known limits to avoid on camera

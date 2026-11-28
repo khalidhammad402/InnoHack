@@ -3,24 +3,47 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>LiveQuote</title>
+    <title>Quick Quotes</title>
+    <link rel="icon" type="image/png" href="assets/logo.png" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="present.css" />
   </head>
   <body>
-    <div class="shell">
-      <nav class="sidebar" aria-label="Main">
-        <div class="brand">LiveQuote</div>
-        <a href="#/projects" data-nav="projects">Projects</a>
-        <a href="#/materials" data-nav="materials">Materials</a>
-        <a href="#/labour" data-nav="labour">Labour rates</a>
-        <a href="#/policy" data-nav="policy">Policy</a>
-        <a href="#/recipes" data-nav="recipes">Recipes</a>
-        <a href="#/checks" data-nav="checks">Checks</a>
-        <div class="sidebar-foot">Forge &amp; Frame<br /><span>Fictional demo company</span></div>
-      </nav>
+    <a class="skip" href="#view">Skip to content</a>
+    <div class="app" id="app">
+      <a class="logo" href="#/projects" aria-label="Quick Quotes: projects"><span class="orb" aria-hidden="true"></span></a>
+      <header class="top">
+        <span class="wordmark">Quick Quotes</span>
+        <nav class="tabs" aria-label="Main">
+          <a href="#/projects" data-nav="projects">Projects</a>
+          <a href="#/materials" data-nav="materials">Materials</a>
+          <a href="#/labour" data-nav="labour">Labour rates</a>
+          <a href="#/recipes" data-nav="recipes">Recipes</a>
+          <a href="#/checks" data-nav="checks">Checks</a>
+          <a href="#/policy" data-nav="policy">Policy</a>
+        </nav>
+        <div class="top-right">
+          <span class="mode" id="mode"></span>
+          <button class="dark" id="presentBtn" type="button"><span data-icon="spark"></span>Present</button>
+          <div class="firm">
+            <span class="avatar" aria-hidden="true">FF</span>
+            <span class="firm-text"><b>Forge &amp; Frame</b><small>Fictional demo company</small></span>
+          </div>
+        </div>
+      </header>
+      <aside class="rail" aria-label="Presentation and demo tools">
+        <button class="rail-btn" id="railPresent" type="button" aria-label="Start the presentation" title="Start the presentation"><span data-icon="screen"></span></button>
+        <button class="rail-btn" id="railDemo" type="button" aria-label="Open the demo guide" title="Open the demo guide"><span data-icon="guide"></span></button>
+        <button class="rail-btn" id="railReset" type="button" aria-label="Reset the demo data" title="Reset the demo data"><span data-icon="reset"></span></button>
+        <button class="rail-btn rail-new" id="railNew" type="button" aria-label="New project" title="New project"><span data-icon="plus"></span></button>
+      </aside>
       <main id="view" tabindex="-1"></main>
     </div>
     <div id="toast" role="status" aria-live="polite" hidden></div>
+    <dialog id="ask"></dialog>
+    <div id="preview" role="dialog" aria-label="Document" hidden></div>
+    <div id="present" hidden></div>
+    <div id="coach" hidden></div>
     <div id="print"></div>
     <script type="module" src="app.js"></script>
   </body>

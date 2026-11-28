@@ -1,0 +1,6 @@
+# dev helpers and notes, not part of the deck
+tools/
+README.md
+STORY.md
+.env*
+.vercel/

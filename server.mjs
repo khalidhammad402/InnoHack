@@ -1,4 +1,4 @@
-// LiveQuote local server. Serves the site, stores the data in data/store.json, and is the only
+// Quick Quotes local server. Serves the site, stores the data in data/store.json, and is the only
 // place that talks to the Claude API (so the API key never reaches the browser).
 // Start with: npm start   (needs ANTHROPIC_API_KEY in a .env file for the voice/text notes)
 import http from "node:http";
@@ -41,7 +41,7 @@ function logEvent(kind, detail) {
   writeStore(store);
 }
 
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml" };
+const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".png": "image/png", ".txt": "text/plain" };
 const send = (res, code, body, type = "application/json") => {
   res.writeHead(code, { "Content-Type": `${type}; charset=utf-8`, "Cache-Control": "no-store" });
   res.end(typeof body === "string" || Buffer.isBuffer(body) ? body : JSON.stringify(body));
@@ -149,4 +149,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log(`LiveQuote is running: http://localhost:${PORT}`));
+server.listen(PORT, () => console.log(`Quick Quotes is running: http://localhost:${PORT}`));

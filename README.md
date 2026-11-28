@@ -1,7 +1,7 @@
-# LiveQuote
+# Quick Quotes
 
 A quote helper for small carpentry and fit-out firms, built on the anti-slop starter kit below.
-Dictate or type what a customer wants; LiveQuote turns known objects (tables, bookcases, wall
+Dictate or type what a customer wants; Quick Quotes turns known objects (tables, bookcases, wall
 shelves) into material and labour lines priced from a real price catalogue. Anything it cannot work
 out exactly is marked yellow for a person to price by hand.
 
@@ -21,9 +21,17 @@ calculated by `site/quote.js` from `site/data.js`, and the checks prove it.
 3. `npm start`, then open http://localhost:3000 (voice input needs Chrome or Edge; typing works everywhere).
 4. `node checks/all.mjs` must end with `RESULT: all checks passed`.
 
-To start with empty demo data, stop the server and delete `data/store.json`.
+To start with empty demo data, click **Reset the demo data** (the round arrow in the left rail).
 
-Without the server (for example the GitHub Pages copy), LiveQuote runs in the browser only: data is
+## The presentation is part of the app
+
+There is no separate slide deck. **Present** (top right) opens the pitch over the app; after the
+last pitch slide the slides step aside and the live demo plays itself in the real app: scene by
+scene it types the notes, chooses, clicks and scrolls, following the nine scenes in `DEMO.md`. `P` opens a presenter window with the script for every step. Figures on the
+slides carry a label: `A` is an assumption or target, `P` is our own proof; click one to see where
+it comes from. The steps, keys and the full demo workflow are in `DEMO.md`.
+
+Without the server (for example the GitHub Pages copy), Quick Quotes runs in the browser only: data is
 saved in that browser and items are added by hand; reading notes needs the server and an API key.
 
 ## Where things are
@@ -32,7 +40,10 @@ saved in that browser and items are added by hand; reading notes needs the serve
 | --- | --- |
 | Pricing rules and recipes | `site/quote.js` |
 | Material prices (real retail prices, 28 Nov 2026, with sources) and starting labour rates | `site/data.js` |
-| Screens | `site/index.html`, `site/app.js`, `site/style.css` |
+| Screens | `site/index.html`, `site/app.js`, `site/style.css`, drawings and icons in `site/art.js` |
+| Presentation, demo guide and presenter window | `site/present.js`, `site/present.css` |
+| Fonts (Inter, Inter Tight, JetBrains Mono, open licence, bundled) | `site/assets/fonts/` |
+| Brand logo (also the browser tab icon) | `site/assets/logo.png` |
 | Server (storage in `data/`, Claude call, checks) | `server.mjs` |
 | AI guards (no money fields, personal data masked) | `server/guards.mjs`, tested by `checks/guards.mjs` |
 | Invoice = quote + changes, to the cent | `changesSince` / `reconcile` in `site/quote.js`, tested by `checks/invoice.mjs` |
@@ -40,7 +51,7 @@ saved in that browser and items are added by hand; reading notes needs the serve
 | Confirmed cases | `cases/cases.json` |
 | Decisions and change log | `WORKLOG.md` |
 
-## What LiveQuote does not do yet
+## What Quick Quotes does not do yet
 
 - Only three recipes: table or desk, bookcase, wall shelf. Everything else is yellow.
 - Prices are public retail prices from one day, not a firm's trade prices. Labour rates are team placeholders.

@@ -1,0 +1,358 @@
+/* Deck · styles.
+ * The stage is a fixed 1920 x 1080 canvas that deck.js scales to the window. All sizes are stage pixels.
+ *
+ * 1 TOKENS      palette, type, motion. The 3D stage reads the same colour variables.
+ * 2 BASE        stage, slides, reveal system
+ * 3 TYPE        kicker, title, lead, fact, punch
+ * 4 COMPONENTS  lists, stats, labels, charts, device frames, drawer
+ * 5 CHROME      dots, counter, overview, sources, presenter window
+ * 6 SLIDES      per-slide layout (the only part you rewrite for every deck)
+ */
+
+/* ============ 1 · TOKENS ============ */
+@font-face { font-family: 'Inter'; font-weight: 100 900; font-display: swap; src: url('../assets/fonts/inter-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Inter Tight'; font-weight: 100 900; font-display: swap; src: url('../assets/fonts/inter-tight-latin-wght-normal.woff2') format('woff2'); }
+@font-face { font-family: 'JetBrains Mono'; font-weight: 100 800; font-display: swap; src: url('../assets/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2'); }
+
+:root {
+  /* colour: every colour has ONE meaning in the whole deck. Write the meanings down before you pick the hues. */
+  --bg: #0b0c0b;            /* the room */
+  --ink: #f8f4ea;           /* text, wireframe edges */
+  --mut: #b9b3a6;           /* secondary text */
+  --dim: #807a70;           /* captions, axes, inactive */
+  --brand: #935a30;         /* structure: outlines, hairlines, the wash of light on the wall */
+  --brand-hi: #e2a06a;      /* brand, readable on dark: kickers, emphasised words, numbers in lists */
+  --accent: #ffb35d;        /* quantity A (here: the by-product) */
+  --accent-hot: #ff8a3c;    /* quantity A, glowing */
+  --accent2: #7fd6d8;       /* quantity B (here: the work) */
+  --neg: #d9796f;           /* cost, loss, risk */
+  --on-accent: #1c1204;     /* text on an --accent fill */
+  --on-accent2: #082021;    /* text on an --accent2 fill */
+  --bg-deep: #050605;       /* letterbox around the stage, vignette, overlays: --bg, a little darker */
+  --surface: #151615;       /* popovers and drawers: --bg, a little lighter */
+  --line: color-mix(in srgb, var(--ink) 14%, transparent);
+
+  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --disp: 'Inter Tight', 'Inter', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  /* motion */
+  --ease: cubic-bezier(.2, .7, .2, 1);          /* default: quick start, soft landing */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);      /* long tail: big type, things that arrive */
+  --ease-in: cubic-bezier(.5, 0, .75, 0);       /* exits only */
+  --ease-io: cubic-bezier(.65, 0, .35, 1);      /* moves that start and end on screen */
+  --spring: cubic-bezier(.34, 1.56, .64, 1);    /* small overshoot: markers, rings, chips. Never text blocks. */
+  --stagger: .09s;                              /* one --d step */
+}
+
+/* ============ 2 · BASE ============ */
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--bg-deep); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+body { overflow: hidden; }
+button { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+/* clip, not hidden: a hidden box can still be scrolled by focus or find-in-page, and content does reach past the stage edge */
+#viewport { position: fixed; inset: 0; overflow: hidden; overflow: clip; background: var(--bg-deep); }
+.deck { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; background: var(--bg); overflow: hidden; overflow: clip; user-select: none; cursor: default; --dir: 1; }
+#stage3d { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+.vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 46%, transparent 55%, color-mix(in srgb, var(--bg-deep) 72%, transparent) 100%); }
+/* film grain: hides gradient banding on projectors and takes the plastic look off flat fills */
+.grain { position: absolute; inset: 0; pointer-events: none; opacity: .07; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.mono { font-family: var(--mono); }
+.dim { color: var(--dim); }
+
+/* ---------- slides ---------- */
+.slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .4s ease, visibility 0s linear .4s; }
+.slide.active { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .5s ease .1s, visibility 0s; }
+.notes { display: none; }
+
+/* ---------- reveal system ----------
+ * .rv            fades and rises when its slide becomes active; style="--d:3" delays it by three stagger steps
+ * data-at="n"    shown from step n on        data-only="n"  shown on step n only        data-until="n"  shown before step n
+ * Entering content comes from the side you are travelling to (--dir is 1 forward, -1 back); leaving content goes the other way. */
+.rv { opacity: 0; transform: translate3d(calc(var(--dir) * 26px), 14px, 0); transition: opacity .3s ease; }
+.slide.active .rv:not([data-at]):not([data-only]):not([data-until]) { opacity: 1; transform: none; transition: opacity .75s var(--ease), transform .9s var(--ease-out); transition-delay: calc(.3s + var(--d, 0) * var(--stagger)); }
+.slide.leaving .rv { opacity: 0; transform: translate3d(calc(var(--dir) * -30px), 0, 0); transition: opacity .3s ease, transform .45s var(--ease-in); }
+[data-at]:not(.on), [data-only]:not(.on), [data-until]:not(.on) { opacity: 0; visibility: hidden; pointer-events: none; transform: translateY(16px); transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s; }
+.slide.active [data-at].on, .slide.active [data-only].on, .slide.active [data-until].on { opacity: 1; visibility: visible; transform: none; transition: opacity .7s var(--ease), transform .8s var(--ease-out), visibility 0s; transition-delay: calc(.12s + var(--d, 0) * var(--stagger)); }
+
+/* masked word reveal for headlines: class="title split". Do not combine with .rv. */
+.split .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .06em .05em .16em; margin: -.06em -.05em -.16em; }
+.split .wi { display: inline-block; transform: translateY(115%); will-change: transform; }
+.slide.active .split:not([data-at]) .wi, .slide.active .split[data-at].on .wi { transform: none; transition: transform 1s var(--ease-out); transition-delay: calc(.2s + var(--d, 0) * var(--stagger) + var(--w) * .055s); }
+.slide.leaving .split .wi { transform: translateY(-115%); transition: transform .42s var(--ease-in); }
+
+/* labels pinned to 3D points: deck.js writes the transform every frame */
+[data-anchor] { position: absolute; left: 0; top: 0; will-change: transform; }
+.slide [data-anchor], .slide.active [data-anchor], .slide.leaving [data-anchor] { transition-property: opacity !important; }
+.slide.active [data-anchor].offstage { opacity: 0 !important; }
+
+/* shared element in flight between two slides (deck.js creates and removes it) */
+.flip-ghost { position: absolute; z-index: 6; margin: 0; transform-origin: 0 0; pointer-events: none; will-change: transform; }
+[data-count] { font-variant-numeric: tabular-nums; }
+
+/* a scrim keeps text readable over the 3D scene: add the class to the <section> */
+.scrim-l::before, .scrim-r::before, .scrim-b::before { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.scrim-l::before { background: linear-gradient(90deg, color-mix(in srgb, var(--bg) 90%, transparent) 0, color-mix(in srgb, var(--bg) 50%, transparent) 40%, transparent 66%); }
+.scrim-r::before { background: linear-gradient(270deg, color-mix(in srgb, var(--bg) 90%, transparent) 0, color-mix(in srgb, var(--bg) 50%, transparent) 40%, transparent 66%); }
+.scrim-b::before { background: linear-gradient(0deg, color-mix(in srgb, var(--bg) 92%, transparent) 0, color-mix(in srgb, var(--bg) 50%, transparent) 26%, transparent 46%); }
+
+/* ============ 3 · TYPE ============ */
+.col { position: absolute; left: 110px; top: 74px; width: 780px; }
+.col.wide { width: 1700px; }
+.col.right { left: auto; right: 110px; }
+.kicker { margin: 0 0 22px; font: 500 19px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--brand-hi); }
+.title { margin: 0; font: 600 100px/1 var(--disp); letter-spacing: -.028em; text-wrap: balance; }
+.title.sm { font-size: 64px; line-height: 1.05; letter-spacing: -.025em; }
+.title em { font-style: normal; color: var(--brand-hi); }
+.lead { margin: 36px 0 0; font: 400 34px/1.32 var(--sans); color: color-mix(in srgb, var(--ink) 86%, transparent); max-width: 660px; }
+.lead.warm { color: var(--accent); }
+.fact { margin: 46px 0 0; max-width: 680px; }
+.fact b { display: block; font: 600 84px/1 var(--disp); letter-spacing: -.03em; }
+.fact > span { display: block; margin-top: 12px; font-size: 28px; line-height: 1.36; color: var(--mut); }
+.punch { position: absolute; left: 0; right: 0; bottom: 132px; margin: 0; text-align: center; font: 500 40px/1.2 var(--disp); letter-spacing: -.015em; }
+/* an underline that draws itself under the one phrase that matters */
+.hl { background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 96% / 0% .07em; }
+.slide.active .hl { background-size: 100% .07em; transition: background-size 1s var(--ease-out); transition-delay: calc(1s + var(--d, 0) * var(--stagger)); }
+
+/* ============ 4 · COMPONENTS ============ */
+/* ---------- source labels ---------- */
+i.r { font-style: normal; white-space: nowrap; }
+.chip { margin: 0 0 0 5px; padding: 3px 6px 2px; font: 500 15px/1.15 var(--mono); letter-spacing: 0; border-radius: 6px; border: 1px solid; background: transparent; cursor: help; vertical-align: .14em; pointer-events: auto; transition: background .2s, color .2s; }
+.chip.k-source { color: var(--brand-hi); border-color: color-mix(in srgb, var(--brand-hi) 55%, transparent); }
+.chip.k-proof { color: var(--accent2); border-color: color-mix(in srgb, var(--accent2) 55%, transparent); }
+.chip.k-assumption { color: var(--accent); border: 1px dashed var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.chip:hover, .chip[aria-expanded] { background: var(--ink); color: var(--bg); border-color: var(--ink); border-style: solid; }
+.chip:focus-visible, button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.pop { position: absolute; z-index: 80; width: 560px; padding: 6px 26px; border-radius: 16px; background: var(--surface); border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent); box-shadow: 0 30px 80px rgba(0, 0, 0, .65), 0 0 0 1px rgba(0, 0, 0, .5); cursor: auto; user-select: text; }
+.pop-item { padding: 18px 0 16px; }
+.pop-item + .pop-item { border-top: 1px solid var(--line); }
+.pop-item p { margin: 0; }
+.pop-kind { font: 500 14px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--brand-hi); }
+.pop-id { margin-right: 10px; letter-spacing: 0; }
+.k-proof .pop-kind { color: var(--accent2); }
+.k-assumption .pop-kind { color: var(--accent); }
+.k-assumption .pop-id { padding: 2px 5px; border: 1px dashed var(--accent); border-radius: 5px; }
+.pop-title { margin-top: 12px !important; font: 600 22px/1.28 var(--disp); color: var(--ink); }
+.pop-rel { margin-top: 8px !important; font-size: 19px; line-height: 1.45; color: var(--mut); }
+.pop-calc { margin-top: 12px !important; padding: 10px 12px; border-radius: 8px; background: color-mix(in srgb, var(--ink) 6%, transparent); font: 400 15.5px/1.5 var(--mono); color: var(--ink); }
+.pop-note { margin-top: 12px !important; padding-left: 12px; border-left: 3px solid var(--accent); font-size: 18px; line-height: 1.42; color: var(--mut); }
+.pop-where { margin-top: 10px !important; font: 400 13.5px/1.4 var(--mono); color: var(--dim); overflow-wrap: anywhere; }
+.pop-where a { color: var(--brand-hi); }
+.pop-close { position: absolute; right: 10px; top: 8px; width: 36px; height: 36px; border: 0; background: none; font-size: 24px; color: var(--mut); cursor: pointer; }
+
+/* ---------- lists ---------- */
+/* big number left, explanation right */
+.facts { list-style: none; margin: 30px 0 0; padding: 0; }
+.facts li { display: grid; grid-template-columns: 250px 1fr; align-items: baseline; column-gap: 18px; padding: 13px 0 12px; border-top: 1px solid var(--line); }
+.facts b { font: 600 46px/1 var(--disp); letter-spacing: -.03em; white-space: nowrap; }
+.facts li > span { font-size: 22px; line-height: 1.35; color: var(--mut); }
+.facts li.big b { color: var(--accent); }
+/* label above, number, explanation below */
+.facts.stack li { display: block; padding: 15px 0 14px; }
+.facts.stack li > span:first-child { display: block; font: 500 14px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--brand-hi); }
+.facts.stack b { display: block; margin: 8px 0 4px; font-size: 50px; font-variant-numeric: tabular-nums; }
+/* numbered path: 1, 2, 3 */
+.path { list-style: none; margin: 46px 0 0; padding: 0; }
+.path li { display: grid; grid-template-columns: 62px 1fr; padding: 24px 0 22px; border-top: 1px solid var(--line); }
+.path b { font: 500 24px/1.5 var(--mono); color: var(--brand-hi); }
+.path li > span { font: 500 36px/1.2 var(--disp); letter-spacing: -.015em; }
+.path small { display: block; margin-top: 10px; font: 400 19px/1.4 var(--sans); letter-spacing: 0; color: var(--mut); }
+/* a row of results */
+.strip { position: absolute; left: 110px; right: 110px; top: 838px; display: flex; justify-content: space-between; align-items: flex-end; padding-top: 26px; border-top: 1px solid var(--line); }
+.strip p { margin: 0; }
+.strip b { display: block; font: 600 60px/1 var(--disp); letter-spacing: -.03em; }
+.strip span { display: block; margin-top: 10px; font-size: 21px; color: var(--mut); }
+/* a checklist the steps walk through: deck code toggles .on / .done */
+.musts { margin: 0; padding: 0; list-style: none; }
+.musts li { position: relative; padding: 7px 0 7px 44px; font-size: 21px; line-height: 1.3; color: var(--dim); transition: color .4s; }
+.musts b { position: absolute; left: 0; top: 5px; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--dim); font: 500 15px/28px var(--mono); text-align: center; transition: all .4s; }
+.musts li.on { color: var(--ink); }
+.musts li.on b { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.musts li.done { color: var(--mut); }
+.musts li.done b { border-color: var(--brand-hi); color: var(--brand-hi); }
+
+.wordmark { margin: 0 0 34px; font: 600 42px/1 var(--disp); letter-spacing: -.02em; }
+.wordmark b, .brand b { font-weight: inherit; color: var(--accent); }
+.cta { display: inline-block; margin: 62px 0 0; padding: 22px 34px 21px; border-radius: 999px; border: 1.5px solid var(--accent); font: 500 30px/1 var(--disp); }
+.pill-btn { padding: 14px 22px 13px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 60%, transparent); font: 500 18px/1 var(--sans); color: var(--mut); cursor: pointer; }
+.pill-btn:hover, .pill-btn[aria-expanded="true"] { color: var(--ink); border-color: var(--ink); }
+
+/* ---------- labels on 3D points ---------- */
+.tag { margin: 0; translate: -50% -100%; white-space: nowrap; font: 500 30px/1.2 var(--disp); letter-spacing: -.01em; }
+.tag.sm { padding-bottom: 18px; font: 500 15px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
+.tag.sm::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 1px; height: 12px; background: var(--dim); }
+.tag.is-a { color: var(--accent); }
+.tag.is-b { color: var(--accent2); }
+
+/* ---------- charts (inline SVG built in slides.js) ---------- */
+.chart { display: block; overflow: visible; }
+.chart text { font-family: var(--mono); fill: var(--dim); }
+.chart .mid { text-anchor: middle; } .chart .end { text-anchor: end; }
+.chart .ax { stroke: color-mix(in srgb, var(--ink) 30%, transparent); }
+.chart .grid { stroke: color-mix(in srgb, var(--ink) 9%, transparent); }
+.chart .tick { font-size: 15px; }
+.chart .lab { font: 600 24px var(--disp); fill: var(--ink); }
+.chart .lab.is-a { fill: var(--accent); }
+.chart .cap { font: 400 15px var(--sans); fill: var(--mut); }
+/* bars grow from the baseline, one after the other: style="--i:n" */
+.chart .bar { fill: color-mix(in srgb, var(--ink) 42%, transparent); transform-box: fill-box; transform-origin: 50% 100%; }
+.chart .bar.is-a { fill: var(--accent); }
+.chart .bar.low { fill: var(--brand-hi); }
+.slide.active .chart .bar { animation: grow .9s var(--ease-out) both; animation-delay: calc(.5s + var(--i, 0) * 45ms); }
+@keyframes grow { from { transform: scaleY(0); } }
+/* a line draws itself: give the path pathLength="1" */
+.chart .line { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.slide.active .chart .line { animation: draw 1.4s var(--ease-io) .7s both; }
+/* inside a step group the animation waits for the step: no .on, no animation; adding .on starts it */
+.slide.active .chart [data-at]:not(.on) .line, .slide.active .chart [data-at]:not(.on) .pt, .slide.active .chart [data-at]:not(.on) .bar { animation: none; }
+.slide.active .chart [data-at].on .line { animation-delay: .15s; }
+.slide.active .chart [data-at].on .pt { animation-delay: calc(.3s + var(--i, 0) * .22s); }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+.chart .pt { fill: var(--accent); stroke: var(--bg); stroke-width: 3; transform-box: fill-box; transform-origin: 50% 50%; }
+.slide.active .chart .pt { animation: popin .5s var(--spring) both; animation-delay: calc(.9s + var(--i, 0) * .22s); }
+@keyframes popin { from { transform: scale(0); } }
+@keyframes fade { from { opacity: 0; } }
+/* something flows: a dashed stroke that keeps moving */
+.run { fill: none; stroke-dasharray: 38 22; }
+.slide.active .run { animation: dash 1s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -60; } }
+
+/* ---------- progress rows (scripted from a tick) ---------- */
+.job { width: 470px; margin: 0; translate: 40px -50%; display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 14px; }
+.job .jn { font: 600 26px/1.2 var(--disp); letter-spacing: -.01em; }
+.job .jn::after { margin-left: 12px; font: 500 13px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.job[data-st="run"] .jn::after { content: 'running'; color: var(--accent2); }
+.job[data-st="paused"] .jn::after { content: 'paused'; color: var(--accent); }
+.job[data-st="done"] .jn::after { content: 'done'; color: var(--mut); }
+.job .jbar { flex: 0 0 100%; height: 4px; margin: 8px 0 0; background: color-mix(in srgb, var(--ink) 12%, transparent); border-radius: 2px; overflow: hidden; }
+.job .jbar i { display: block; height: 100%; background: var(--accent2); transform-origin: 0 50%; transform: scaleX(0); transition: none; }   /* driven every frame: no transition */
+.job[data-st="paused"] .jbar i { background: var(--accent); }
+.job[data-st="done"] .jbar i { background: color-mix(in srgb, var(--ink) 60%, transparent); }
+
+/* ---------- device frames with real screenshots ----------
+ * <figure class="dev laptop"><div class="scr"><div class="shot" data-show="a"><img data-on="a"><img data-on="b"><i class="ring" data-ring="x" style="left:..%;top:..%;width:..%;height:..%"></i></div></div><div class="base"></div><figcaption>…</figcaption></figure>
+ * A tick switches data-show (which screenshot) and data-ring (which part is ringed). */
+.dev { position: absolute; margin: 0; }
+.dev .scr { position: relative; box-sizing: content-box; border: 10px solid #1f2123; border-radius: 16px; background: #0b111c; box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent), 0 30px 70px rgba(0, 0, 0, .6); overflow: hidden; }
+.dev figcaption { margin-top: 14px; font: 600 20px var(--disp); color: var(--ink); text-align: center; }
+.dev figcaption small { display: block; margin-top: 3px; font: 400 15px var(--sans); color: var(--mut); }
+.shot { position: relative; width: 100%; }
+.shot img { display: block; width: 100%; height: auto; transition: opacity .5s ease, filter .5s ease; }
+.shot img + img { position: absolute; left: 0; top: 0; opacity: 0; }
+.shot.dim img { opacity: .32; filter: saturate(.3); }
+.shot .ring { position: absolute; border: 3px solid var(--accent); border-radius: 8px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent), 0 0 24px color-mix(in srgb, var(--accent) 45%, transparent); opacity: 0; transform: scale(1.08); transition: opacity .35s ease, transform .45s var(--spring); pointer-events: none; }
+.shot .ring.on { opacity: 1; transform: none; }
+.laptop .scr { border-radius: 14px 14px 4px 4px; }
+.laptop .base { height: 16px; margin: 0 -40px; border-radius: 0 0 14px 14px; background: linear-gradient(#2c2e30, #18191a); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 20%, transparent); }
+.phone .scr { border-width: 9px; border-radius: 24px; }
+
+/* ---------- drawer: detail that opens on a step ---------- */
+.drawer { position: absolute; padding: 16px 24px 12px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 95%, transparent); opacity: 0; visibility: hidden; transform: translateY(24px); transition: opacity .4s, transform .5s var(--ease), visibility 0s linear .4s; }
+.drawer.open { opacity: 1; visibility: visible; transform: none; transition: opacity .5s, transform .7s var(--ease-out), visibility 0s; }
+
+/* pattern caption of the starter deck: delete with the demo slides */
+.pattern { position: absolute; left: 110px; bottom: 98px; margin: 0; font: 400 14px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.pattern b { font-weight: 500; color: var(--brand-hi); }
+
+/* ============ 5 · CHROME ============ */
+.chrome-top { position: absolute; left: 110px; bottom: 30px; font: 600 19px/1 var(--disp); letter-spacing: -.01em; color: color-mix(in srgb, var(--ink) 62%, transparent); pointer-events: none; }
+.chrome-bot { position: absolute; left: 0; right: 0; bottom: 26px; height: 30px; }
+.dots { position: absolute; left: 50%; top: 13px; translate: -50% 0; display: flex; gap: 9px; }
+.dot { position: relative; width: 26px; height: 4px; padding: 0; border: 0; border-radius: 2px; background: color-mix(in srgb, var(--ink) 17%, transparent); cursor: pointer; transition: width .5s var(--ease-out), background .3s; }
+.dot::before { content: ''; position: absolute; inset: -14px -4px; }
+.dot.seen { background: color-mix(in srgb, var(--ink) 50%, transparent); }
+.dot.on { width: 46px; background: var(--accent); }
+.ctl { position: absolute; right: 110px; top: -2px; display: flex; align-items: center; gap: 8px; }
+.count { margin-right: 10px; font-size: 14px; color: var(--dim); }
+.ctl button { height: 34px; min-width: 34px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 50%, transparent); font-size: 15px; color: var(--mut); cursor: pointer; }
+.ctl button:hover { color: var(--ink); border-color: var(--ink); }
+.hint { position: absolute; left: 50%; bottom: 62px; pointer-events: none; translate: -50% 0; margin: 0; font-size: 14px; color: var(--dim); white-space: nowrap; transition: opacity .6s; }
+.hint.gone { opacity: 0; }
+.nogl { position: absolute; left: 50%; top: 20px; translate: -50% 0; padding: 8px 14px; border-radius: 8px; background: color-mix(in srgb, var(--neg) 15%, transparent); color: var(--neg); font-size: 15px; }
+
+/* ---------- overview and source list ---------- */
+.overview, .sources { position: absolute; inset: 0; z-index: 70; padding: 84px 110px 60px; background: color-mix(in srgb, var(--bg-deep) 95.5%, transparent); backdrop-filter: blur(10px); }
+.ov-title { margin: 0 0 30px; font: 600 44px/1 var(--disp); letter-spacing: -.02em; }
+.ov-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.ov-card { display: flex; flex-direction: column; min-height: 232px; padding: 22px 22px 18px; text-align: left; border-radius: 14px; border: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 3%, transparent); cursor: pointer; }
+.ov-card:hover, .ov-card.sel { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.ov-card.cur { border-color: var(--accent); }
+.ov-n { font-size: 15px; color: var(--brand-hi); }
+.ov-t { margin-top: 14px; font: 500 25px/1.18 var(--disp); letter-spacing: -.01em; }
+.ov-s { margin-top: auto; font-size: 13px; color: var(--dim); }
+.ov-hint { position: absolute; right: 110px; top: 100px; margin: 0; font-size: 14px; color: var(--dim); }
+.sources { overflow-y: auto; user-select: text; cursor: auto; }
+.src-group { margin: 26px 0 4px; font: 500 15px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--brand-hi); }
+.src-cols { display: grid; grid-template-columns: 1fr 1fr; column-gap: 60px; }
+.src-cols .pop-item { border-top: 1px solid var(--line); }
+
+/* ---------- presenter window ---------- */
+html.is-presenter, html.is-presenter body { overflow: auto; background: var(--bg); }
+.presenter { min-height: 100vh; display: grid; grid-template-rows: auto 1fr auto; font-family: var(--sans); color: var(--ink); }
+.presenter header, .presenter footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 16px 32px; border-bottom: 1px solid var(--line); }
+.presenter footer { justify-content: flex-start; border-top: 1px solid var(--line); border-bottom: 0; color: var(--dim); font-size: 14px; }
+.presenter .brand { font: 600 18px var(--disp); }
+.p-time { display: flex; align-items: center; gap: 14px; font-family: var(--mono); color: var(--mut); }
+.p-time b { font-size: 34px; color: var(--accent); font-weight: 500; }
+.presenter button { padding: 9px 16px; border-radius: 8px; border: 1px solid var(--line); background: none; cursor: pointer; }
+.presenter button:hover { border-color: var(--ink); }
+.presenter main { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; padding: 30px 32px; }
+.p-count { margin: 0; font: 500 15px var(--mono); color: var(--brand-hi); }
+.presenter h1 { margin: 8px 0 6px; font: 600 40px/1.1 var(--disp); letter-spacing: -.02em; }
+.p-step { margin: 0 0 22px; font: 400 15px var(--mono); color: var(--dim); }
+.p-notes p { margin: 0 0 16px; font-size: 24px; line-height: 1.45; }
+.p-lab { margin: 0 0 8px; font: 500 13px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--brand-hi); }
+.p-next { padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+.p-next p:last-child { margin: 0; font: 500 24px/1.25 var(--disp); }
+.p-src .pop-item { border-top: 1px solid var(--line); padding: 12px 0; }
+.p-src .pop-title { font-size: 17px; margin-top: 8px !important; }
+.p-src .pop-rel, .p-src .pop-note { font-size: 15px; }
+.p-src .pop-calc { font-size: 13px; }
+.p-none { color: var(--dim); }
+
+/* ---------- reduced motion: cuts instead of moves, loops rest on a representative frame ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+html.reduced *, html.reduced *::before, html.reduced *::after { transition: none !important; animation: none !important; }
+
+/* ============ 6 · SLIDES (starter story: replace) ============ */
+.deck[data-key="title"] .chrome-top, .deck[data-key="close"] .chrome-top { opacity: 0; }
+
+/* 1 · title */
+.s-title .col { top: 210px; width: 900px; }
+
+/* 2 · waste */
+.s-waste .col { top: 140px; width: 800px; }
+.s-waste .title { font-size: 86px; }
+
+/* 3 · proof */
+.s-proof .col { width: 760px; }
+.s-proof .facts { margin-top: 44px; }
+.s-proof .panel { position: absolute; left: 960px; top: 150px; width: 860px; }
+.s-proof .panel-title { margin: 0 0 14px; font-size: 20px; color: var(--mut); }
+.s-proof .chart { width: 860px; height: 470px; }
+
+/* 4 · idea */
+.s-idea .col { top: 74px; }
+
+/* 5 · inside */
+.s-inside .col { width: 860px; }
+.s-inside .lead { margin-top: 22px; max-width: none; font-size: 28px; }
+.s-inside .jobs { position: absolute; inset: 0; pointer-events: none; }
+
+/* 6 · scale */
+.s-scale .col { width: 620px; }
+.growth { position: absolute; right: 110px; top: 64px; text-align: right; }
+.growth p { margin: 0; }
+.g-count b { font: 600 116px/1 var(--disp); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.g-count span { margin-left: 14px; font-size: 32px; color: var(--mut); }
+.g-steps { margin-top: 10px !important; font-size: 22px; color: var(--dim); }
+.g-steps span { transition: color .4s; }
+.g-steps span.on { color: var(--accent); font-weight: 700; }
+.g-steps span.seen { color: var(--ink); }
+.g-steps > i { font-style: normal; margin: 0 8px; }
+
+/* 7 · close */
+.s-close .col { top: 236px; width: 860px; }

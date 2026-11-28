@@ -61,6 +61,12 @@ Answered: price source (D6), labour (D7), recipes (D8), yellow handling (D9), qu
 - D14 (28 Nov) Hammad Khalid asked Claude to write his name in every `agreedBy` entry in
   `cases/retired.json` (painting cases and weekend cases retired) and in `confirmedBy`.
 - D15 (28 Nov) Everything in English (replaces D11). About 2 hours left until the pitch.
+- D17 (28 Nov) Ashik asked for a full redesign of the screens (reference: a light dashboard with
+  hairlines and corner marks) and for the pitch to live inside the app, not in a separate deck. His
+  pitch script and slide content call the product "Quick Quotes", so Claude renamed it on every
+  screen (was LiveQuote). The team should confirm the name. Tabs: Projects as tiles, Materials as a
+  table, Labour rates as sliders, Recipes as articles with drawings, Checks as the pipeline; Policy
+  stays as a sixth tab because quotes need its values.
 
 ## Open questions
 
@@ -107,3 +113,34 @@ None blocking. Nice-to-have if time allows: more recipes (cabinet), a margin set
   (GitHub Pages): localStorage, items by hand, notes off. Add-item form now lets you pick a recipe type.
   DEMO.md and README updated. Tested in the browser with real notes: numbers match DEMO.md. Checks: all passed.
   Not done: recipes from voice (step 5 of the plan), PITCH.md (needs real owner details).
+- 28 Nov 2026: redesign and built-in presentation (D17). `site/app.js` views rewritten (pricing
+  logic, `site/quote.js`, `site/data.js`, cases and checks untouched); new `site/style.css`,
+  `site/art.js` (icons, recipe drawings), `site/present.js` + `site/present.css` (10 pitch slides,
+  guide bar for the 9 demo scenes, presenter window), fonts bundled in `site/assets/fonts/`.
+  New in the app: Reset the demo data (uses the existing `/api/reset`), search and kind filter on
+  Materials, sliders with a live worked-example panel on Labour rates, staged pipeline view on Checks.
+  `server.mjs`: serves `.woff2` and `.txt`, banner says Quick Quotes. Tested in headless Chrome
+  against the local server: the whole DEMO.md flow (items added by hand in place of the AI notes)
+  gives the DEMO.md totals to the cent; every slide, the guide bar, the presenter view and a 390 px
+  wide screen were looked at. Not tested: reading notes with the real API (no `.env` on this
+  laptop), voice input, and the print dialog. Checks: all passed.
+  Open: the pitch script says the builder "uses historical data"; the app does not, so the slide
+  says "price list, build recipes and what the customer asked for" and the spoken line is kept
+  word for word in the presenter notes only. The team decides whether to keep saying it.
+- 28 Nov 2026: brand logo from Ashik (two glossy blue quotation marks) added as `site/assets/logo.png`,
+  cropped to its visible pixels and scaled to 640 px wide, nothing redrawn. It replaces the placeholder
+  mark in the app header, the slides and the presenter window, and is the browser tab icon.
+  `server.mjs` serves `.png`. Checks: all passed.
+- 28 Nov 2026: the live demo now plays itself (asked by Ashik: no data is filled in by hand).
+  `site/present.js`: one function per scene drives the real app (types, selects, clicks, scrolls);
+  Next plays the next scene, Hands-free keeps the scene lengths from DEMO.md, Stop and Play scene
+  hand control back and forth. Notes are still read by the real AI; if it cannot be reached the bar
+  says so and offers to add the same items by hand (labelled as "without the AI").
+  `site/app.js`: the browser's own confirm boxes are replaced by a dialog in the page (the demo can
+  press it), and while the demo is open the quote and invoice open as a document on screen instead of
+  the print dialog. Scene 1 asks before it resets data that is not clean.
+  Tested in headless Chrome: all nine scenes play to the DEMO.md totals, once with no API key (by-hand
+  path) and once with a stand-in answer for `/api/parse` inside the test page; Stop, Play scene, an
+  early Next and Hands-free (scene 2 lasted 10.1 s) were tried. Not tested: the real AI answer inside
+  the automatic run (no `.env` here), so an AI answer shaped differently from the demo script is the
+  thing to rehearse. Checks: all passed.
