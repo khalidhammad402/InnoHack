@@ -155,3 +155,29 @@ None blocking. Nice-to-have if time allows: more recipes (cabinet), a margin set
   Tested in headless Chrome: the film on its own page and inside the slide (0:18, last picture), then
   one key press and no further input: closing slide after 200 s, invoice total 2,077.94 (run without
   an API key, so both notes went the by-hand way). Checks: all passed.
+- 28 Nov 2026: live demo without buttons, asked by Ashik (he only uses the arrow keys). The bar at the
+  bottom is now a status strip: scene, what is happening, nine progress marks. Guide panel, Stop,
+  Play scene, Hands-free, Next and Back buttons are gone; the demo always moves on by itself.
+  Keys in the demo: Right and Left arrow (and Page Down / Page Up), Esc closes, P opens the presenter
+  window. Pace: `TEMPO = 0.75` in `site/present.js` shortens the pauses and the scene lengths by a
+  quarter. With nobody clicking, two decisions are now taken after a 5-second countdown on the strip:
+  earlier demo data is reset at the start of scene 1 (Esc keeps it), and if the AI cannot be reached
+  the same items are added by hand. `resetDemoData(false)` in `site/app.js` skips the question for
+  that case only; the Reset button in the rail still asks.
+  Tested in headless Chrome with keys only, from used data: reset announced and done, nine scenes,
+  closing slide after 149 s (was 200 s), invoice total 2,077.94, no button on the strip, Left arrow
+  and Esc work. Run without an API key, so both notes went the by-hand way. Checks: all passed.
+- 28 Nov 2026: three changes asked by Ashik. (1) One key press per slide: the reveals inside a slide
+  (`steps`) now play by themselves at the moments in `beats`; going back shows a slide complete.
+  (2) The film is removed (`site/reel.html` deleted); slide 8 is a plain slide with the logo,
+  "Get your evenings back." and the tagline. (3) Live demo 1.5 times quicker than before:
+  `TEMPO` 0.75 to 0.5, so twice the DEMO.md pace.
+  Tested in headless Chrome: 7 Right arrows from slide 1 to slide 8, every reveal on by itself within
+  4.3 s; then one Right arrow, nine scenes, closing slide after 104 s (was 149 s), invoice 2,077.94.
+  Run without an API key, so both notes went the by-hand way. Checks: all passed.
+  Found while testing: Claude's test server (port 3111) and the team's own server (port 3000, running
+  since 16:24) wrote the same `data/store.json`. The test runs reset that file several times and
+  Claude deleted it after each run, so demo data and the guard log of the running app were wiped or
+  mixed more than once this afternoon. Fixed for the future: `server.mjs` reads `DATA_DIR`, and
+  tests must set it. The running server on port 3000 still has the code from before 17:00; restart it
+  to get the current `server.mjs`.

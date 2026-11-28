@@ -974,8 +974,9 @@ async function viewChecks() {
 // True when the data is not what a fresh start gives: the demo totals only hold from clean data.
 const demoDataChanged = () =>
   store.projects.length > 0 || JSON.stringify([store.materials, store.labour, policy()]) !== JSON.stringify([MATERIALS, LABOUR, POLICY]);
-async function resetDemoData() {
-  if (!(await ask("Reset the demo data? Every project, the guard log and all edited prices and rates go back to the starting values.", "Reset the data", true))) return false;
+// askFirst is false only for the automatic demo, which announces the reset with a countdown instead.
+async function resetDemoData(askFirst = true) {
+  if (askFirst && !(await ask("Reset the demo data? Every project, the guard log and all edited prices and rates go back to the starting values.", "Reset the data", true))) return false;
   try {
     store = local ? seed() : await api("/api/reset", { method: "POST" });
     store.policy = { ...POLICY, ...(store.policy || {}) };
@@ -1019,7 +1020,7 @@ function focusNewProject() {
   document.getElementById("presentBtn").addEventListener("click", present.startDeck);
   document.getElementById("railPresent").addEventListener("click", present.startDeck);
   document.getElementById("railDemo").addEventListener("click", present.startDemo);
-  document.getElementById("railReset").addEventListener("click", resetDemoData);
+  document.getElementById("railReset").addEventListener("click", () => resetDemoData());
   document.getElementById("railNew").addEventListener("click", focusNewProject);
   route();
 })();

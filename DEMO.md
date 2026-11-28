@@ -4,45 +4,42 @@
 
 The pitch and the demo are one thing: the presentation is built into the app.
 
-- Click **Present** (top right). The pitch slides open over the app. The order is: seven pitch
-  slides, the film, the live demo, the closing slide.
+- Click **Present** (top right). The pitch slides open over the app. The order is: eight pitch
+  slides, the live demo, the closing slide.
+- **One key press per slide.** Everything a slide shows appears by itself in the first seconds
+  after it opens; there is nothing to press inside a slide. Going back shows a slide complete.
 - **Right arrow, Space or a clicker** goes on, **Left arrow** goes back. `O` overview, `S` where every
   figure comes from, `F` fullscreen, `Esc` closes.
 - `P` opens the **presenter window** with your script for every step, a timer and what comes next.
   Put it on the laptop screen and the app on the projector.
-- **Slide 8 is a film.** It starts by itself when the slide opens, runs for 18 seconds and rests on
-  "Get your evenings back." It fast-forwards the product from the spoken note to the invoice, with
-  the same amounts the live demo ends on. Talk over it; "Play the film again" is under it. The film
-  is its own page too: `http://localhost:3000/reel.html` (a click or Space plays it again).
-- **One Next after the film is the last thing you press.** The slides step aside, the **live demo**
-  runs through all nine scenes by itself in the real app (about 3 minutes 20 seconds), and the
-  closing slide comes up by itself at the end.
+- **Slide 8** is the last pitch slide: the logo, "Get your evenings back." and the tagline.
+- **One Right arrow on slide 8 is the last key you press.** The slides step aside, the
+  **live demo** runs through all nine scenes by itself in the real app (about 1 minute 45 seconds), and the closing slide comes up by itself at the end.
 - **The demo plays itself.** Each of the nine scenes below is played by the app: it types the
   customer and the notes, chooses the materials, clicks the buttons and scrolls to what matters. You
-  only talk. A dark bar at the bottom shows the scene and what is happening right now.
-- **Hands-free** on the bar is on from the start: every scene gets the time the workflow below
-  gives it (15, 10, 35, 25, 35, 15, 20, 15 and 15 seconds), then the next one starts. Switch it off
-  if you want to set the pace yourself.
-- **Next** (the bar, **Page Down** or a clicker) still works at any time. Pressed during a scene, it
-  starts the next one as soon as the current one is done. **Back** shows the bar for an earlier
-  scene again but never plays it twice.
-- **Stop** hands the mouse back to you in the middle of a scene; **Play scene** starts it again.
-  **Guide** opens what happens, what to say and what you should see.
+  only talk. A dark strip at the bottom shows the scene and what is happening right now. It has no
+  buttons; there is nothing to click.
+- **Pace.** The demo runs at twice the pace of the workflow below: every scene gets half of its
+  time there (about 8, 5, 18, 13, 18, 8, 10, 8 and 8 seconds). To change it, set `TEMPO`
+  near the top of `site/present.js` (1 is the workflow's own pace, smaller is quicker).
+- **Keys during the demo:** Right arrow goes on to the next scene as soon as the current one is
+  done, Left arrow goes back (an earlier scene is shown but never played twice), `Esc` closes the
+  demo, `P` opens the presenter window. A clicker's Page Down and Page Up work like the arrows.
 - What is different from doing it by hand:
   - The notes are **typed** into the note box, not spoken. A page cannot speak into the microphone.
-    To dictate one live, press Stop, click Record and speak, then click Read note.
   - The quote and the invoice open as a **document on screen** (top, then the total), not in the
     print dialog. "Print or save as PDF" is on that document.
   - "Create invoice" is confirmed for you.
-  - If the data is not clean, scene 1 asks once before it resets it. Reset before you go on stage
-    and the question never appears.
+  - If projects or edited prices are left from an earlier run, scene 1 says so on the strip, counts
+    down 5 seconds and **resets the demo data by itself**. `Esc` during the countdown closes the
+    demo and keeps the data. Everything made in the app before is gone after the reset.
 - **The notes are read by the real AI.** That needs `npm start` with the API key in `.env` and a
-  network connection. If the AI cannot be reached, the bar says why and offers **Try again** or
-  **Add the items by hand**; with Hands-free on it goes on by hand by itself after 8 seconds. By hand the same items are added through the Add item form, the totals
-  are the same, and the bar says that the AI was not used. The guard log then has no "Personal data
+  network connection. If the AI cannot be reached, the strip says why, counts down 5 seconds and adds
+  the same items by hand through the Add item form. The totals are the same, and the strip says that
+  the AI was not used. The guard log then has no "Personal data
   masked" and no "Instruction in note ignored" entry.
-- After scene 9 (the Checks page), **Closing slide** brings the last slide back.
 - The list icon in the left rail starts the automatic demo without the slides.
+- If a scene cannot finish, the strip says why and waits: Right arrow goes on, `Esc` closes the demo.
 
 The scenes below are the nine scenes the demo plays, and the way to do each one by hand.
 
@@ -290,7 +287,7 @@ payment days), and say "discounts never come from a note".
 > on every change before anything goes live. The AI reads, the code calculates, and a person
 > approves."
 
-Then press **Closing slide** on the guide bar: "Win more projects. Protect your profits. Get your
+Then the closing slide comes up by itself: "Win more projects. Protect your profits. Get your
 evenings back."
 
 ---

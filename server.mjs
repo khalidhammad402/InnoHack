@@ -13,7 +13,8 @@ import { MATERIALS, LABOUR, POLICY } from "./site/data.js";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
 const SITE = join(root, "site");
-const DATA_DIR = join(root, "data");
+// DATA_DIR lets a second copy (a test run, a rehearsal) keep its data apart from the main one.
+const DATA_DIR = process.env.DATA_DIR || join(root, "data");
 const STORE = join(DATA_DIR, "store.json");
 const PORT = Number(process.env.PORT || 3000);
 const MODEL = process.env.CLAUDE_MODEL || "claude-opus-5-5";
